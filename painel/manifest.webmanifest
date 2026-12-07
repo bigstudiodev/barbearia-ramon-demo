@@ -1,0 +1,12 @@
+{
+  "name": "Painel do Ramon — Barbearia do Ramon",
+  "short_name": "Painel GS",
+  "start_url": "/painel/",
+  "scope": "/painel/",
+  "display": "standalone",
+  "background_color": "#0a0a0c",
+  "theme_color": "#0a0a0c",
+  "icons": [
+    { "src": "../assets/logo/barbearia-ramon-logo.png", "sizes": "618x618", "type": "image/png", "purpose": "any" }
+  ]
+}

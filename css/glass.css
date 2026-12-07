@@ -1,0 +1,306 @@
+/* Barbearia do Ramon — camada visual "Glass Premium" (site e painel). Carregada DEPOIS de base.css, site.css e painel.css.
+ * Só aparência: nenhuma regra de negócio, nenhum comportamento e nenhuma alteração na logo (as classes .logo-* não são tocadas aqui).
+ * Direção: preto e grafite com vidro fosco discreto, bordas finas com brilho superior, sombras suaves; vermelho, azul, branco e prata como acentos.
+ * Compatibilidade: sem suporte a backdrop-filter (ou com "reduzir transparência" / "alto contraste"), as superfícies ficam opacas e legíveis. */
+
+:root {
+  /* paleta de vidro */
+  --vidro: rgba(30, 33, 42, .56);
+  --vidro-forte: rgba(24, 26, 33, .78);
+  --vidro-suave: rgba(255, 255, 255, .035);
+  --vidro-borda: rgba(255, 255, 255, .10);
+  --vidro-borda-forte: rgba(255, 255, 255, .18);
+  --brilho: inset 0 1px 0 rgba(255, 255, 255, .09);
+  --sombra-vidro: 0 1px 2px rgba(0, 0, 0, .35); /* profundidade vem do gradiente, da borda e do realce interno; sombras largas pesam na pintura */
+  --prata: #c9ced8;
+  --raio: 16px;
+  --sombra: var(--sombra-vidro);
+  /* tons com um pouco mais de contraste sobre vidro */
+  --texto-2: #c0c4ce;
+  --texto-3: #a3aaba;
+}
+
+/* ---------- fundo ---------- */
+html { background: var(--preto); }
+body {
+  /* os brilhos vermelho e azul cobrem só os primeiros 640 px da página (pintura barata, mesmo em páginas longas) */
+  background:
+    radial-gradient(900px 520px at 8% -8%, rgba(200, 144, 46, .13), transparent 62%) top / 100% 640px no-repeat,
+    radial-gradient(1000px 560px at 96% -6%, rgba(31, 154, 138, .15), transparent 60%) top / 100% 640px no-repeat,
+    linear-gradient(180deg, #0e0f13 0%, #0a0a0c 55%) top / 100% 100% no-repeat;
+  background-color: var(--preto);
+}
+
+/* ---------- tipografia ---------- */
+h1, h2, h3, h4 { letter-spacing: .035em; }
+.conteudo > h1, .hero h1 { letter-spacing: .05em; text-shadow: 0 2px 18px rgba(0, 0, 0, .5); }
+.conteudo > .sub { color: var(--prata); opacity: .78; letter-spacing: .1em; }
+.cartao h2, .cartao h3 { letter-spacing: .06em; font-size: 1.12rem; }
+.numero .valor, .valor, .servico-preco, .item-hora, .valor-pago { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.passo { color: var(--prata); letter-spacing: .12em; font-size: .76rem; }
+.campo-rotulo { color: var(--prata); letter-spacing: .05em; }
+.item-meta, .muted { line-height: 1.45; }
+.item-titulo, .item-meta, .sec-resumo, .servico-info, .fila-espera, .fila-semdados, .fila-reservas, .fila-posicao, .resumo-servico { overflow-wrap: anywhere; }
+.item-topo > span, .modo-info > div, .sec-texto, .servico-info { min-width: 0; }
+
+/* ---------- superfícies de vidro ----------
+ * DESEMPENHO: a camada glass NÃO adiciona nenhum backdrop-filter. Só permanecem os desfoques que já existiam (topo do site 8 px, menu inferior do painel 10 px). Em teste de estresse
+ * (30 aberturas seguidas, tests/estresse-glass.js) qualquer desfoque novo em cartões, faixa, janelas, avisos ou barra lateral travou o Chrome
+ * em renderização por software de forma intermitente; o CSS original (com os dois desfoques antigos) e a versão sem desfoque novo passam. Cartões, opções, janelas e avisos usam translucidez + gradiente + realce de borda (aparência de vidro sem custo de desfoque). */
+.cartao, .opcao, details.secao-config, .cartao-login, .fila-minha, .nota, .sucesso {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .075) 0%, rgba(255, 255, 255, .02) 46%), var(--vidro);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--brilho), var(--sombra-vidro);
+}
+/* cartões e opções: translucidez + gradiente + realce de borda, sem backdrop-filter (ver nota de desempenho acima) */
+.cartao.vermelho, .cartao.azul, .opcao.vermelho, .opcao.azul, .opcao.branco, .cartao-login { border-left-width: 3px; }
+.cartao.vermelho, .opcao.vermelho, .cartao-login { border-left-color: var(--vermelho); box-shadow: var(--brilho), var(--sombra-vidro); }
+.cartao.azul, .opcao.azul { border-left-color: var(--azul); box-shadow: var(--brilho), var(--sombra-vidro); }
+.opcao.branco { border-left-color: var(--prata); }
+.nota { border-style: solid; background: var(--vidro-suave); box-shadow: var(--brilho); }
+.sucesso { border-color: rgba(62, 207, 142, .55); background: linear-gradient(150deg, rgba(62, 207, 142, .16), rgba(62, 207, 142, .05)); }
+
+/* itens internos: vidro mais fino, sem novo desfoque (desempenho) */
+.item, .numero, .servico, .hora, .metodo, .resumo-servico, .fila-numeros .numero {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .018)), rgba(18, 20, 26, .5);
+  border: 1px solid var(--vidro-borda);
+  box-shadow: var(--brilho);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+/* a confirmação do pedido vira uma linha de apoio (o campo "Serviço" já mostra nome e preço); a vitrine de serviços vira lista limpa, sem caixas */
+.servicos-lista { gap: 0; }
+.servicos-lista .servico { background: none; border: 0; border-bottom: 1px solid var(--vidro-borda); border-radius: 0; box-shadow: none; padding: .8rem .1rem; }
+.servicos-lista .servico:last-child { border-bottom: 0; }
+.servico-preco { color: var(--branco); }
+.item { border-radius: 14px; }
+.item.borda-v { border-left: 3px solid var(--vermelho); }
+.item.borda-a { border-left: 3px solid var(--azul); }
+.numero { border-radius: 14px; }
+.numero.destaque { border-color: rgba(62, 207, 142, .6); background: linear-gradient(150deg, rgba(62, 207, 142, .14), rgba(62, 207, 142, .03)), rgba(18, 20, 26, .5); }
+.opcao { transition: border-color .18s, transform .12s, box-shadow .18s, background .18s; }
+.opcao:hover { border-color: var(--vidro-borda-forte); transform: translateY(-2px); box-shadow: var(--brilho), 0 4px 10px rgba(0, 0, 0, .35); }
+.opcao:active { transform: translateY(0); }
+
+/* ---------- navegação ---------- */
+.topo {
+  background: rgba(12, 13, 17, .66);
+  border-bottom: 1px solid var(--vidro-borda); box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+.topo-nav a { transition: background .15s, color .15s; border: 1px solid transparent; }
+.topo-nav a:hover { background: var(--vidro-suave); border-color: var(--vidro-borda); color: var(--texto); }
+/* ATENÇÃO: no celular o menu inferior é position:fixed DENTRO de .lateral. Um backdrop-filter em .lateral viraria o referencial do fixed e
+ * o menu subiria para o cabeçalho; por isso o desfoque da barra lateral só existe no computador (>= 900 px), onde o menu é estático. */
+.lateral {
+  background: rgba(12, 13, 17, .94);
+  border-color: var(--vidro-borda); box-shadow: inset -1px 0 0 rgba(255, 255, 255, .04);
+}
+@media (min-width: 900px) { .lateral { background: rgba(12, 13, 17, .78); } }
+.menu {
+  background: rgba(14, 15, 20, .8);
+  border-top: 1px solid var(--vidro-borda-forte); box-shadow: 0 -1px 2px rgba(0, 0, 0, .35);
+}
+.menu a { transition: color .15s, background .15s; }
+.menu a[aria-current=page] { color: var(--branco); background: linear-gradient(180deg, rgba(200, 144, 46, .16), transparent 70%); }
+@media (min-width: 900px) {
+  .menu { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; box-shadow: none; }
+  .menu a { border: 1px solid transparent; border-left: 3px solid transparent; }
+  .menu a:hover { background: var(--vidro-suave); border-color: var(--vidro-borda); border-left-color: transparent; }
+  .menu a[aria-current=page] { background: linear-gradient(90deg, rgba(200, 144, 46, .18), rgba(255, 255, 255, .04)); border-color: var(--vidro-borda); border-left-color: var(--vermelho); }
+}
+.demo-faixa { background: rgba(48, 36, 10, .55); border-bottom-color: rgba(242, 184, 75, .25); }
+.conexao-faixa { background: rgba(14, 40, 28, .55); border-bottom-color: rgba(62, 207, 142, .25); }
+
+/* ---------- botões ---------- */
+.btn {
+  border: 1px solid var(--vidro-borda-forte); background: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .04));
+  box-shadow: var(--brilho), 0 2px 8px rgba(0, 0, 0, .25); color: var(--texto);
+  transition: background .15s, border-color .15s, transform .08s, box-shadow .15s, filter .15s;
+}
+.btn:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .07)); border-color: rgba(255, 255, 255, .28); }
+.btn:active { transform: translateY(1px); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .4); }
+.btn-sec { background: rgba(255, 255, 255, .03); box-shadow: var(--brilho); }
+.btn-sec:hover { background: rgba(255, 255, 255, .09); }
+.btn-prim { background: linear-gradient(180deg, #e0a640, #b67d22); border-color: rgba(240, 190, 110, .55); color: #1a1306; box-shadow: var(--brilho), 0 4px 10px -4px rgba(200, 144, 46, .55); }
+.btn-prim:hover { background: linear-gradient(180deg, #ecb655, #c38a2b); border-color: rgba(245, 205, 140, .7); }
+.btn-azul { background: linear-gradient(180deg, #4685ff, #1f5ad6); border-color: rgba(130, 170, 255, .55); color: #fff; box-shadow: var(--brilho), 0 4px 10px -4px rgba(31, 154, 138, .55); }
+.btn-azul:hover { background: linear-gradient(180deg, #5b95ff, #1f9a8a); border-color: rgba(160, 195, 255, .7); }
+.btn-concluir { background: linear-gradient(180deg, #17935d, #0f6b44); border-color: rgba(90, 220, 160, .45); box-shadow: var(--brilho), 0 4px 10px -4px rgba(18, 121, 77, .55); }
+.btn-concluir:hover { background: linear-gradient(180deg, #1ba76b, #12794d); }
+.btn-perigo, .btn-cancelar { background: rgba(200, 144, 46, .07); border-color: rgba(232, 176, 79, .55); color: #f0c27a; }
+.btn-perigo:hover, .btn-cancelar:hover { background: rgba(200, 144, 46, .2); }
+.btn-falta { background: rgba(242, 184, 75, .07); border-color: rgba(242, 184, 75, .55); }
+.btn-ok { background: rgba(62, 207, 142, .07); border-color: rgba(62, 207, 142, .55); }
+.btn[disabled], .btn.desativado, button[disabled].btn { opacity: .45; filter: saturate(.6); box-shadow: none; }
+:focus-visible { outline: 3px solid #8db3ff; outline-offset: 2px; border-radius: 10px; }
+
+/* ---------- formulários ---------- */
+input[type=text], input[type=tel], input[type=email], input[type=url], input[type=password], input[type=date], input[type=time], input[type=number], select, textarea {
+  background: rgba(6, 7, 10, .55); border: 1px solid rgba(255, 255, 255, .13); border-radius: 12px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35); transition: border-color .15s, box-shadow .15s, background .15s;
+}
+input:hover, select:hover, textarea:hover { border-color: rgba(255, 255, 255, .24); }
+input:focus, select:focus, textarea:focus { border-color: var(--azul-2); background: rgba(6, 7, 10, .7); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35), 0 0 0 3px rgba(67, 194, 176, .28); }
+select { text-overflow: ellipsis; }
+.chave-trilho { background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45); }
+.chave input:checked + .chave-trilho { background: linear-gradient(180deg, #e0a640, #b67d22); box-shadow: 0 0 14px rgba(200, 144, 46, .5); }
+.chave.azul input:checked + .chave-trilho { background: linear-gradient(180deg, #4685ff, #1f5ad6); box-shadow: 0 0 14px rgba(31, 154, 138, .5); }
+.seg span { background: rgba(6, 7, 10, .5); border-color: rgba(255, 255, 255, .13); transition: background .15s, border-color .15s; }
+.seg:hover span { border-color: rgba(255, 255, 255, .28); }
+.seg input:checked + span { color: #1a1306; background: linear-gradient(180deg, #e0a640, #b67d22); border-color: rgba(240, 190, 110, .6); box-shadow: 0 4px 14px -4px rgba(200, 144, 46, .55); }
+
+/* ---------- chips, horários e selos ---------- */
+.ficha {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)); border: 1px solid var(--vidro-borda-forte);
+  box-shadow: var(--brilho); transition: background .15s, border-color .15s, box-shadow .15s, transform .08s;
+}
+.ficha:hover { border-color: var(--azul-2); background: linear-gradient(180deg, rgba(67, 194, 176, .2), rgba(67, 194, 176, .06)); }
+.ficha:active { transform: translateY(1px); }
+.ficha[aria-pressed=true] { background: linear-gradient(180deg, #4685ff, #1f5ad6); border-color: rgba(160, 195, 255, .75); box-shadow: var(--brilho), 0 4px 12px -4px rgba(31, 154, 138, .65); }
+.hora.livre { border-color: rgba(67, 194, 176, .7); }
+.hora.livre:hover { background: linear-gradient(180deg, rgba(67, 194, 176, .28), rgba(67, 194, 176, .1)); }
+.selo { background: rgba(255, 255, 255, .06); border-color: var(--vidro-borda-forte); box-shadow: var(--brilho); }
+.selo.pendente { background: rgba(242, 184, 75, .12); }
+.selo.confirmado { background: rgba(67, 194, 176, .14); }
+.selo.realizado, .selo.pago { background: rgba(62, 207, 142, .13); }
+.selo.falta, .selo.cancelado_cliente, .selo.cancelado_ramon { background: rgba(200, 144, 46, .13); }
+.etiqueta { background: linear-gradient(180deg, #4685ff, #1f5ad6); box-shadow: var(--brilho); }
+
+/* ---------- janelas e avisos ---------- */
+dialog.janela {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02)), var(--vidro-forte);
+  border: 1px solid var(--vidro-borda-forte); border-radius: 20px; box-shadow: var(--brilho), 0 6px 16px rgba(0, 0, 0, .5);
+}
+dialog.janela::backdrop { background: rgba(4, 5, 8, .72); }
+.aviso { background: var(--vidro-forte); border-color: var(--vidro-borda-forte); box-shadow: var(--brilho), var(--sombra-vidro); }
+.fila-alerta, .agendar-aviso, .aviso-site, .aviso-rede {
+  background: linear-gradient(150deg, rgba(242, 184, 75, .16), rgba(242, 184, 75, .06)); border: 1px solid rgba(242, 184, 75, .38); color: #f6c97a;
+  box-shadow: var(--brilho);
+}
+.fila-fechada { background: var(--vidro-suave); border: 1px solid var(--vidro-borda-forte); border-radius: 12px; padding: .7rem .9rem; margin-top: .6rem; box-shadow: var(--brilho); }
+.erro-form { background: rgba(200, 144, 46, .16); border-color: rgba(232, 176, 79, .6); color: #f3d09c; }
+.tela-estado { background: var(--vidro-suave); border: 1px solid var(--vidro-borda); border-radius: var(--raio); }
+
+/* ---------- listas e detalhes ---------- */
+details.secao-config[open] { border-color: var(--vidro-borda-forte); }
+details.secao-config > summary { transition: background .15s; }
+details.secao-config > summary:hover { background: rgba(255, 255, 255, .045); }
+.sec-corpo { border-top: 1px solid var(--vidro-borda); padding-top: 1rem; }
+.dia-linha { border-bottom-color: var(--vidro-borda); }
+.bloco-demo, .bloco-whats + .bloco-demo { border-top-color: var(--vidro-borda); }
+.fila-minha { border-color: rgba(67, 194, 176, .5); box-shadow: var(--brilho), var(--sombra-vidro); }
+.faixa { box-shadow: 0 0 14px rgba(255, 255, 255, .12); }
+.hero { position: relative; }
+.opcao.vermelho { background: linear-gradient(135deg, rgba(200, 144, 46, .17), rgba(200, 144, 46, 0) 62%), linear-gradient(150deg, rgba(255, 255, 255, .075) 0%, rgba(255, 255, 255, .02) 46%), var(--vidro); }
+.opcao.azul { background: linear-gradient(135deg, rgba(31, 154, 138, .19), rgba(31, 154, 138, 0) 62%), linear-gradient(150deg, rgba(255, 255, 255, .075) 0%, rgba(255, 255, 255, .02) 46%), var(--vidro); }
+
+/* barras de rolagem discretas */
+* { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .22) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .2); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* ---------- movimento ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .opcao, .ficha, .btn { will-change: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .opcao:hover { transform: none; } }
+
+/* ---------- sem suporte a desfoque, "reduzir transparência" ou alto contraste: superfícies opacas e legíveis ---------- */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :root { --vidro: rgba(26, 28, 36, .97); --vidro-forte: rgba(22, 24, 31, .99); }
+  .topo, .lateral { background: rgba(14, 15, 19, .98); }
+  .menu { background: rgba(16, 17, 22, .99); }
+  .demo-faixa { background: #2a2108; } .conexao-faixa { background: #0f2219; }
+  dialog.janela::backdrop { background: rgba(4, 5, 8, .82); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --vidro: rgba(26, 28, 36, .98); --vidro-forte: rgba(22, 24, 31, 1); }
+  .cartao, .opcao, details.secao-config, .cartao-login, .fila-minha, .nota, .sucesso, .topo, .lateral, .menu, dialog.janela, .aviso, .demo-faixa, .conexao-faixa {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .topo, .lateral { background: #0e0f13; } .menu { background: #101116; }
+  dialog.janela::backdrop { background: rgba(4, 5, 8, .85); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --vidro: #1b1d25; --vidro-forte: #16181f; --vidro-borda: rgba(255, 255, 255, .4); --vidro-borda-forte: rgba(255, 255, 255, .6); --texto-2: #e3e6ec; --texto-3: #d0d4dc; }
+  .cartao, .opcao, details.secao-config, .cartao-login, .fila-minha, .topo, .lateral, .menu, dialog.janela { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .item, .numero, .servico, .hora, .resumo-servico { background: #14161c; }
+}
+@media (forced-colors: active) {
+  .cartao, .item, .numero, .opcao, dialog.janela { border: 1px solid CanvasText; }
+  .ficha[aria-pressed=true], .seg input:checked + span { outline: 2px solid Highlight; }
+}
+@media print {
+  body { background: #fff; }
+  .cartao, dialog.janela { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+}
+
+/* ESTAMOS FECHADOS: placa no meio da seleção; o conteúdo fica visível, mas apagado e sem clique */
+.fechado { position: relative; }
+.fechado > :not(.placa-fechado) { opacity: .35; pointer-events: none; user-select: none; }
+.placa-fechado { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(90%, 22rem); text-align: center; display: grid; gap: .3rem; padding: 1rem 1.2rem; border-radius: 14px; background: rgba(120, 12, 24, .92); color: #fff; border: 1px solid rgba(255, 255, 255, .3); box-shadow: 0 8px 28px rgba(0, 0, 0, .45); z-index: 5; }
+.placa-fechado strong { font-size: 1.35rem; letter-spacing: .08em; }
+.placa-fechado span { font-size: .9rem; opacity: .9; }
+
+/* ESTAMOS FECHADOS: placa centralizada dentro do cartão; o conteúdo fica visível, apagado e sem uso */
+.fechado { position: relative; min-height: 11rem; }
+.fechado > :not(.placa-fechado) { opacity: .3; pointer-events: none; user-select: none; }
+.placa-fechado { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: min(calc(100% - 1.5rem), 22rem); text-align: center; display: grid; gap: .3rem; padding: 1rem 1.1rem; border-radius: 14px; background: rgba(110, 12, 24, .94); color: #fff; border: 1px solid rgba(255, 255, 255, .28); box-shadow: 0 8px 26px rgba(0, 0, 0, .45); z-index: 5; overflow-wrap: anywhere; }
+.placa-fechado strong { font-size: 1.3rem; letter-spacing: .08em; }
+.placa-fechado span { font-size: .92rem; opacity: .92; }
+.aviso-publicacao { position: sticky; top: 0; z-index: 1000; display: flex; gap: .55rem; align-items: center; justify-content: center; flex-wrap: wrap; padding: .65rem 1rem; background: #2a1b08; color: #fff3d2; border-bottom: 1px solid #8b5a17; text-align: center; }
+.aviso-publicacao span { font-size: .9rem; }
+.site-suspenso .hero, .site-suspenso main, .site-suspenso footer { filter: grayscale(.35); pointer-events: none; user-select: none; }
+.site-suspenso .aviso-publicacao { position: fixed; inset: 0; display: flex; flex-direction: column; background: rgba(10, 10, 12, .96); border: 0; font-size: clamp(1.2rem, 4vw, 2rem); }
+.site-suspenso .aviso-publicacao span { max-width: 40rem; font-size: 1rem; color: #d5d2ca; }
+
+/* ---------- Contato: WhatsApp (vidro verde) e Instagram (vidro multicolorido) ----------
+ * Mesma linha da camada glass: gradiente TRANSLÚCIDO sobre fundo escuro + borda fina + realce interno. SEM backdrop-filter (desempenho no celular).
+ * O texto é sempre branco; os tons são limitados para manter contraste mínimo de 4,5:1 (conferido em tests/ui-contato.js). */
+.contato-cards { display: grid; grid-template-columns: 1fr; gap: .75rem; margin: .9rem auto 0; max-width: 420px; }
+.contato-cards.dois { max-width: 420px; }
+/* lado a lado só quando há largura de sobra (o título nunca quebra no meio da palavra); no celular os cartões empilham, com área de toque inteira */
+@media (min-width: 480px) { .contato-cards.dois { grid-template-columns: 1fr 1fr; max-width: none; } }
+.contato-card {
+  position: relative; isolation: isolate;
+  display: flex; align-items: center; justify-content: center; gap: .7rem;
+  min-height: 64px; padding: .8rem 1rem; border-radius: 16px; text-decoration: none; color: #fff;
+  border: 1px solid var(--cc-borda); background: var(--cc-fundo);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 -12px 20px rgba(0, 0, 0, .18), 0 6px 16px var(--cc-sombra);
+  transition: transform .12s ease, filter .12s ease, border-color .12s ease;
+}
+/* brilho de vidro na metade de cima */
+.contato-card::before { content: ""; position: absolute; inset: 0 0 52% 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, rgba(255, 255, 255, .20), rgba(255, 255, 255, 0)); pointer-events: none; }
+.contato-card svg { width: 28px; height: 28px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+.contato-texto { display: grid; gap: .12rem; min-width: 0; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+.contato-texto strong { font-family: var(--fonte-titulo); font-size: 1.02rem; letter-spacing: .06em; text-transform: uppercase; line-height: 1.1; overflow-wrap: anywhere; word-break: normal; hyphens: none; } /* só quebra se a palavra não couber de jeito nenhum (texto muito ampliado); em tamanho normal nunca quebra */
+.contato-texto small { font-size: .82rem; line-height: 1.2; color: #fff; }
+.contato-card:hover { transform: translateY(-1px); filter: brightness(1.09); border-color: var(--cc-borda-forte); }
+.contato-card:active { transform: scale(.985); filter: brightness(.97); }
+.contato-card:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.contato-whatsapp {
+  --cc-fundo: linear-gradient(145deg, rgba(37, 211, 102, .62) 0%, rgba(18, 140, 126, .54) 55%, rgba(7, 94, 84, .66) 100%), #0e231b;
+  --cc-borda: rgba(120, 240, 170, .50); --cc-borda-forte: rgba(160, 255, 200, .75); --cc-sombra: rgba(18, 140, 126, .28);
+}
+.contato-instagram {
+  --cc-fundo: linear-gradient(135deg, rgba(131, 58, 180, .74) 0%, rgba(193, 53, 132, .72) 34%, rgba(225, 48, 108, .68) 64%, rgba(253, 150, 45, .64) 100%), #1c1224;
+  --cc-borda: rgba(255, 150, 200, .50); --cc-borda-forte: rgba(255, 190, 220, .78); --cc-sombra: rgba(193, 53, 132, .30);
+}
+@media (prefers-reduced-motion: reduce) { .contato-card { transition: none; } .contato-card:hover, .contato-card:active { transform: none; } }
+/* sem transparência / alto contraste: fundos sólidos, mantendo a identidade de cada cartão */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .contato-whatsapp { --cc-fundo: linear-gradient(145deg, #11813f, #0b6b5f); --cc-borda: rgba(255, 255, 255, .6); }
+  .contato-instagram { --cc-fundo: linear-gradient(135deg, #6a2d99, #b02a73, #cc2f5e, #a94f0f); --cc-borda: rgba(255, 255, 255, .6); }
+  .contato-card::before { display: none; }
+}
+@media (forced-colors: active) { .contato-card { border: 1px solid LinkText; color: LinkText; forced-color-adjust: auto; } }
+@media print { .contato-card { box-shadow: none; background: #fff; color: #000; border-color: #000; } }
+
+/* ---------- botões sociais compactos da abertura (WhatsApp e Instagram), com os mesmos vidros do cartão de Contato ---------- */
+.contato-card.contato-compacto { flex: 1 1 150px; min-width: 156px; min-height: 52px; padding: .5rem .85rem; border-radius: 14px; gap: .55rem; }
+.hero-sociais { max-width: 500px; margin-inline: auto; } /* dois botões: até 245 px cada no desktop; no celular dividem a largura */
+.hero-sociais.um .contato-compacto { flex: 0 1 auto; min-width: 200px; } /* um só: largura do conteúdo, centralizado (sem esticar) */
+.contato-compacto svg { width: 22px; height: 22px; }
+.contato-compacto .contato-texto strong { font-size: .92rem; letter-spacing: .05em; overflow-wrap: anywhere; min-width: 0; }
+.contato-compacto::before { inset: 0 0 55% 0; }

@@ -1,0 +1,12 @@
+/* Seleção de vários serviços no painel. Mantém os botões compactos, claros e acessíveis. */
+.seletor-servicos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .45rem; }
+.seletor-servico {
+  min-height: 58px; padding: .55rem .7rem; border: 1px solid var(--grafite-3); border-radius: 11px;
+  background: var(--grafite-0); color: var(--texto); text-align: left; cursor: pointer;
+}
+.seletor-servico strong, .seletor-servico span { display: block; }
+.seletor-servico span { margin-top: .15rem; color: var(--texto-2); font-size: .8rem; }
+.seletor-servico[aria-pressed=true] { border-color: var(--azul-2); background: rgba(31, 154, 138, .22); box-shadow: inset 0 0 0 1px var(--azul-2); }
+.seletor-servico[aria-pressed=true]::before { content: "✓ "; color: var(--azul-2); font-weight: 800; }
+.seletor-servicos-resumo { grid-column: 1 / -1; margin: .2rem 0 0; }
+@media (max-width: 380px) { .seletor-servicos { grid-template-columns: 1fr; } }

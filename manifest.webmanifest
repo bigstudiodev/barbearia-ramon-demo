@@ -1,0 +1,12 @@
+{
+  "name": "Barbearia do Ramon",
+  "short_name": "Barbearia do Ramon",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0c",
+  "theme_color": "#0a0a0c",
+  "icons": [
+    { "src": "assets/logo/barbearia-ramon-logo.png", "sizes": "618x618", "type": "image/png", "purpose": "any" }
+  ]
+}
